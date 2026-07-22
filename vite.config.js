@@ -6,7 +6,8 @@ export default defineConfig({
   base: './',
   build: {
     outDir: 'dist',
-    assetsDir: 'assets'
+    assetsDir: 'assets',
+    modulePreload: false
   },
   server: {
     port: 3000,
