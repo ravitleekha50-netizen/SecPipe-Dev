@@ -13,7 +13,7 @@
 
 ---
 
-[Live Demo](#-live-deployment--github-pages) • [Key Features](#-key-features) • [Architecture](#-system-architecture) • [Getting Started](#-getting-started) • [Deployment](#-live-deployment--github-pages)
+[Key Features](#-key-features) • [Architecture](#-system-architecture) • [Getting Started](#-getting-started) • [Tech Stack](#-tech-stack)
 
 </div>
 
@@ -109,7 +109,6 @@ flowchart TD
 | **Typography** | Google Fonts | `Outfit` & `JetBrains Mono` |
 | **Charts & Graphics** | HTML5 Canvas + SVG | Custom Compliance Radar & Stylized Logo |
 | **PDF Generation** | jsPDF | Live enterprise security PDF certificate export |
-| **Deployment** | GitHub Pages | Automated GitHub Actions workflow |
 
 ---
 
@@ -145,43 +144,10 @@ flowchart TD
 
 ---
 
-## 🌐 Live Deployment (GitHub Pages)
-
-SecPipe Dev is pre-configured for instant automated deployment to **GitHub Pages**.
-
-### Method 1: Automated GitHub Actions (Recommended)
-
-1. Push your repository to GitHub:
-   ```bash
-   git init
-   git add .
-   git commit -m "Deploy SecPipe Dev"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_GITHUB_USERNAME/SecPipe-Dev.git
-   git push -u origin main
-   ```
-
-2. Configure GitHub Pages:
-   - Go to your GitHub repository **Settings** > **Pages**.
-   - Under **Source**, select **GitHub Actions**.
-   - The included workflow `.github/workflows/deploy.yml` will automatically build and publish your site at `https://YOUR_GITHUB_USERNAME.github.io/SecPipe-Dev/`.
-
-### Method 2: Manual CLI Deployment
-
-Run the deployment script to publish directly via `gh-pages`:
-```bash
-npm run deploy
-```
-
----
-
 ## 📂 Directory Structure
 
 ```text
 secpipe-dev/
-├── .github/
-│   └── workflows/
-│       └── deploy.yml          # Automated GitHub Pages Deployment Workflow
 ├── src/
 │   ├── components/
 │   │   ├── AuthModal.jsx        # Mandatory Unique Username Auth & Profile Modal
@@ -200,7 +166,7 @@ secpipe-dev/
 │   └── main.jsx                 # Entrypoint
 ├── index.html                   # HTML Shell with Outfit & JetBrains Mono
 ├── package.json                 # Project Scripts & Dependencies
-├── vite.config.js               # Vite Configuration (Base './' for GitHub Pages)
+├── vite.config.js               # Vite Configuration
 ├── README.md                    # Project Documentation
 └── LICENSE                      # MIT License
 ```
