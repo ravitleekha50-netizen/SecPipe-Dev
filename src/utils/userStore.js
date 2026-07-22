@@ -19,16 +19,21 @@ const INITIAL_USERS = [
   }
 ];
 
+let inMemoryUsers = [...INITIAL_USERS];
+let inMemorySession = null;
+
 export function getRegisteredUsers() {
-  const saved = localStorage.getItem('secpipe_registered_users');
-  if (!saved) {
-    localStorage.setItem('secpipe_registered_users', JSON.stringify(INITIAL_USERS));
-    return INITIAL_USERS;
-  }
   try {
+    const saved = localStorage.getItem('secpipe_registered_users');
+    if (!saved) {
+      try {
+        localStorage.setItem('secpipe_registered_users', JSON.stringify(INITIAL_USERS));
+      } catch (e) {}
+      return INITIAL_USERS;
+    }
     return JSON.parse(saved);
   } catch (e) {
-    return INITIAL_USERS;
+    return inMemoryUsers;
   }
 }
 
@@ -36,60 +41,80 @@ export function isUsernameUnique(username) {
   if (!username) return true;
   const users = getRegisteredUsers();
   const clean = username.trim().toLowerCase();
-  return !users.some(u => u.username.toLowerCase() === clean);
+  return !users.some(u => u && u.username && u.username.toLowerCase() === clean);
 }
 
 export function registerNewUser({ username, name, email, password, role }) {
-  const users = getRegisteredUsers();
-  const cleanUsername = username.trim();
-  
-  if (!isUsernameUnique(cleanUsername)) {
-    return { success: false, error: 'Username is already taken! Every user must have a unique username.' };
+  try {
+    const users = getRegisteredUsers();
+    const cleanUsername = (username || '').trim();
+    
+    if (!isUsernameUnique(cleanUsername)) {
+      return { success: false, error: 'Username is already taken! Every user must have a unique username.' };
+    }
+
+    const newUser = {
+      username: cleanUsername,
+      name: name || cleanUsername,
+      email: email || '',
+      password: password || '',
+      role: role || 'Lead DevSecOps Architect',
+      organization: 'SecPipe Enterprise User',
+      apiKey: `sp_live_${Math.random().toString(36).substring(2, 12)}${Date.now().toString(36)}`
+    };
+
+    users.push(newUser);
+    inMemoryUsers = users;
+    inMemorySession = newUser;
+
+    try {
+      localStorage.setItem('secpipe_registered_users', JSON.stringify(users));
+      localStorage.setItem('secpipe_active_session', JSON.stringify(newUser));
+    } catch (e) {}
+
+    return { success: true, user: newUser };
+  } catch (e) {
+    return { success: false, error: e.message };
   }
-
-  const newUser = {
-    username: cleanUsername,
-    name,
-    email,
-    password,
-    role: role || 'Lead DevSecOps Architect',
-    organization: 'SecPipe Enterprise User',
-    apiKey: `sp_live_${Math.random().toString(36).substring(2, 12)}${Date.now().toString(36)}`
-  };
-
-  users.push(newUser);
-  localStorage.setItem('secpipe_registered_users', JSON.stringify(users));
-  localStorage.setItem('secpipe_active_session', JSON.stringify(newUser));
-
-  return { success: true, user: newUser };
 }
 
 export function authenticateUser(loginIdentifier, password) {
-  const users = getRegisteredUsers();
-  const cleanId = loginIdentifier.trim().toLowerCase();
-  
-  const found = users.find(
-    u => (u.username.toLowerCase() === cleanId || u.email.toLowerCase() === cleanId) && u.password === password
-  );
+  try {
+    const users = getRegisteredUsers();
+    const cleanId = (loginIdentifier || '').trim().toLowerCase();
+    
+    const found = users.find(
+      u => u && ((u.username && u.username.toLowerCase() === cleanId) || (u.email && u.email.toLowerCase() === cleanId)) && u.password === password
+    );
 
-  if (!found) {
-    return { success: false, error: 'Invalid username/email or password credentials.' };
+    if (!found) {
+      return { success: false, error: 'Invalid username/email or password credentials.' };
+    }
+
+    inMemorySession = found;
+    try {
+      localStorage.setItem('secpipe_active_session', JSON.stringify(found));
+    } catch (e) {}
+
+    return { success: true, user: found };
+  } catch (e) {
+    return { success: false, error: e.message };
   }
-
-  localStorage.setItem('secpipe_active_session', JSON.stringify(found));
-  return { success: true, user: found };
 }
 
 export function getActiveSession() {
-  const saved = localStorage.getItem('secpipe_active_session');
-  if (!saved) return null;
   try {
+    const saved = localStorage.getItem('secpipe_active_session');
+    if (!saved) return inMemorySession;
     return JSON.parse(saved);
   } catch (e) {
-    return null;
+    return inMemorySession;
   }
 }
 
 export function clearActiveSession() {
-  localStorage.removeItem('secpipe_active_session');
+  inMemorySession = null;
+  try {
+    localStorage.removeItem('secpipe_active_session');
+  } catch (e) {}
 }
