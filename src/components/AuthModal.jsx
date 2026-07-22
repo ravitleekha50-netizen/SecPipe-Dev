@@ -15,9 +15,12 @@ export default function AuthModal({ isOpen, onClose, user, setUser, forcedMode =
 
   if (!isOpen) return null;
 
-  const isUnique = username.trim().length >= 3 ? isUsernameUnique(username) : true;
+  const cleanUser = (username || '').trim();
+  const isValidFormat = /^[a-zA-Z0-9_.-]{3,30}$/.test(cleanUser);
+  const isUnique = cleanUser.length >= 3 && isValidFormat ? isUsernameUnique(cleanUser) : true;
 
   const calculatePasswordStrength = (pass) => {
+    if (!pass) return 0;
     let score = 0;
     if (pass.length >= 8) score += 25;
     if (/[A-Z]/.test(pass)) score += 25;
@@ -40,13 +43,18 @@ export default function AuthModal({ isOpen, onClose, user, setUser, forcedMode =
     setErrorMessage('');
 
     if (authMode === 'register') {
-      if (!username || username.trim().length < 3) {
+      if (!cleanUser || cleanUser.length < 3) {
         setErrorMessage('Username must be at least 3 characters long.');
         return;
       }
 
-      if (!isUsernameUnique(username)) {
-        setErrorMessage(`Username "@${username}" is already taken! Every user must have a unique username.`);
+      if (!/^[a-zA-Z0-9_.-]+$/.test(cleanUser)) {
+        setErrorMessage('Username can only contain letters, numbers, underscores, dashes, and dots (no spaces).');
+        return;
+      }
+
+      if (!isUsernameUnique(cleanUser)) {
+        setErrorMessage(`Username "@${cleanUser}" is already taken! Every user must have a unique username.`);
         return;
       }
 
@@ -56,9 +64,9 @@ export default function AuthModal({ isOpen, onClose, user, setUser, forcedMode =
       }
 
       const res = registerNewUser({
-        username,
-        name: name || username,
-        email,
+        username: cleanUser,
+        name: name || cleanUser,
+        email: email.trim(),
         password,
         role
       });
@@ -71,7 +79,7 @@ export default function AuthModal({ isOpen, onClose, user, setUser, forcedMode =
       setUser(res.user);
       onClose();
     } else {
-      const res = authenticateUser(username || email, password);
+      const res = authenticateUser(cleanUser || email.trim(), password);
       if (!res.success) {
         setErrorMessage(res.error);
         return;
@@ -153,7 +161,7 @@ export default function AuthModal({ isOpen, onClose, user, setUser, forcedMode =
                 color: '#fff',
                 border: '2px solid var(--accent-blue)'
               }}>
-                {user.name.charAt(0)}
+                {(user.name || user.username || 'A').charAt(0).toUpperCase()}
               </div>
               <div>
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>{user.name}</h3>
@@ -197,8 +205,8 @@ export default function AuthModal({ isOpen, onClose, user, setUser, forcedMode =
         ) : (
           <div>
             <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,85,0,0.15)', color: 'var(--accent-orange)', padding: '0.3rem 0.8rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 700, uppercase: 'true' }}>
-                <Lock size={13} /> Authentication Required
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,85,0,0.15)', color: 'var(--accent-orange)', padding: '0.3rem 0.8rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 700 }}>
+                <Lock size={13} /> AUTHENTICATION REQUIRED
               </div>
               <h2 style={{ fontSize: '1.3rem', fontWeight: 800, marginTop: '0.5rem' }}>
                 {authMode === 'register' ? 'Create a SecPipe Dev Account' : 'Sign In to Workspace'}
@@ -252,14 +260,14 @@ export default function AuthModal({ isOpen, onClose, user, setUser, forcedMode =
               <div className="form-group">
                 <label className="form-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span>Unique Username *</span>
-                  {authMode === 'register' && username.trim().length >= 3 && (
-                    isUnique ? (
+                  {authMode === 'register' && cleanUser.length >= 3 && (
+                    isValidFormat && isUnique ? (
                       <span style={{ color: 'var(--accent-green)', fontSize: '0.75rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
-                        <Check size={13} /> Username Available
+                        <Check size={13} /> Available
                       </span>
                     ) : (
                       <span style={{ color: 'var(--accent-red)', fontSize: '0.75rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
-                        <XCircle size={13} /> Username Taken!
+                        <XCircle size={13} /> {!isValidFormat ? 'Invalid Format' : 'Username Taken!'}
                       </span>
                     )
                   )}
