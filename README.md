@@ -184,4 +184,5 @@ SecPipe Dev audits configurations against industry-standard cybersecurity framew
 
 ## 📜 License
 
-Distributed under the **MIT License**. See `LICENSE` for details.
+Distributed under the **MIT License**. See `LICENSE` for details.#   S e c P i p e - D e v  
+ 
